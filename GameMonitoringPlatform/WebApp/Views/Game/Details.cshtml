@@ -1,0 +1,144 @@
+﻿@model WebApp.Models.GameDetailsVm
+@{
+    ViewData["Title"] = $"{Model.Game.Name} – Details";
+    var gameTypeText = Model.Game.GameType ?? "(n/a)";
+    var genresText = Model.Game.Genres != null ? string.Join(", ", Model.Game.Genres) : "(none)";
+}
+@if (TempData["Msg"] is string m && !string.IsNullOrWhiteSpace(m))
+{
+    <div class="alert alert-info">@m</div>
+}
+<h1>@Model.Game.Name</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        @if (!string.IsNullOrWhiteSpace(Model.Game.CoverImageUrl))
+        {
+            <img src="@Model.Game.CoverImageUrl" alt="Cover" class="img-fluid rounded border" />
+        }
+        else
+        {
+            <div class="border rounded d-flex align-items-center justify-content-center" style="height:240px;">
+                <span class="text-muted">No image</span>
+            </div>
+        }
+    </div>
+    <div class="col-md-8">
+        <dl class="row">
+            <dt class="col-sm-3">Type</dt>
+            <dd class="col-sm-9">@gameTypeText</dd>
+
+            <dt class="col-sm-3">Genres</dt>
+            <dd class="col-sm-9">@genresText</dd>
+
+            <dt class="col-sm-3">Release Year</dt>
+            <dd class="col-sm-9">@Model.Game.ReleaseYear</dd>
+
+            <dt class="col-sm-3">Studio</dt>
+            <dd class="col-sm-9">@Model.Game.Studio</dd>
+
+            <dt class="col-sm-3">Avg. Playtime</dt>
+            <dd class="col-sm-9">@Model.Game.AvgPlaytimeMinutes min</dd>
+        </dl>
+    </div>
+</div>
+
+<hr />
+
+<h3>Reviews</h3>
+
+@if (Model.CanPostReview)
+{
+    <form asp-action="AddReview" method="post" class="mb-4">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="NewReview.GameId" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+        <div class="row g-2">
+            <div class="col-sm-2">
+                <label asp-for="NewReview.Rating" class="form-label">Rating (1–5)</label>
+                <input asp-for="NewReview.Rating" type="number" min="1" max="5" class="form-control" value="5" />
+                <span asp-validation-for="NewReview.Rating" class="text-danger"></span>
+            </div>
+            <div class="col-sm-10">
+                <label asp-for="NewReview.Title" class="form-label">Title</label>
+                <input asp-for="NewReview.Title" class="form-control" />
+                <span asp-validation-for="NewReview.Title" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="NewReview.Body" class="form-label">Body</label>
+                <textarea asp-for="NewReview.Body" rows="4" class="form-control"></textarea>
+                <span asp-validation-for="NewReview.Body" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-2">Post review</button>
+    </form>
+}
+else
+{
+    <p class="text-muted">Log in to write a review.</p>
+}
+
+@if (Model.Reviews.Count == 0)
+{
+    <p class="text-muted">No reviews yet.</p>
+}
+else
+{
+    <div class="vstack gap-3">
+        @foreach (var r in Model.Reviews)
+        {
+            <div class="card mb-2">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <strong>@r.Title</strong>
+                            <span class="ms-2 text-muted">Rating: @r.Rating/5</span>
+                            @if (r.Approved != true)
+                            {
+                                <span class="badge bg-warning text-dark ms-2">Pending</span>
+                            }
+                        </div>
+                        <div>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                @if (r.Approved != true)
+                                {
+                                    <form asp-action="ApproveReview" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="gameId" value="@Model.Game.Id" />
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="UnapproveReview" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.Id" />
+                                        <input type="hidden" name="gameId" value="@Model.Game.Id" />
+                                        <button class="btn btn-sm btn-outline-warning">Unapprove</button>
+                                    </form>
+                                }
+                            }
+
+                            @if ((int?)r.GamerId == (int?)ViewBag.CurrentGamerId || User.IsInRole("Admin"))
+                            {
+                                <a asp-action="EditReview" asp-route-id="@r.Id" asp-route-gameId="@Model.Game.Id" class="btn btn-sm btn-secondary">Edit</a>
+                                <form asp-action="DeleteReview" method="post" class="d-inline" onsubmit="return confirm('Delete review?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="gameId" value="@Model.Game.Id" />
+                                    <button class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                    <p class="mb-0 mt-2">@r.Body</p>
+                </div>
+            </div>
+        }
+    </div>
+}

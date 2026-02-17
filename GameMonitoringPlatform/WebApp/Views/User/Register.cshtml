@@ -1,0 +1,118 @@
+﻿@model Contracts.Dtos.Auth.RegisterRequestDto
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="d-flex align-items-center justify-content-center" style="min-height:70vh">
+    <div class="card shadow-sm" style="max-width:520px;width:100%">
+        <div class="card-body p-4">
+            <h4 class="card-title text-center mb-3">Create account</h4>
+
+            <form asp-action="Register" method="post" novalidate>
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Username" class="form-label">Username</label>
+                        <input asp-for="Username" class="form-control" autocomplete="username">
+                        <span asp-validation-for="Username" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" autocomplete="email">
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <input asp-for="Password" id="pwd" type="password" class="form-control"
+                                   autocomplete="new-password"
+                                   pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+                                   title="At least 8 characters with one uppercase, one lowercase, and one number">
+                            <button type="button" class="btn btn-outline-secondary" id="togglePwd" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label">Repeat password</label>
+                        <div class="input-group">
+                            <input name="RepeatPassword" id="pwd2" type="password" class="form-control"
+                                   autocomplete="new-password"
+                                   pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}"
+                                   title="Must match the password above">
+                            <button type="button" class="btn btn-outline-secondary" id="togglePwd2" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span class="text-danger" id="repeatError"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FirstName" class="form-label">First name</label>
+                        <input asp-for="FirstName" class="form-control">
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="LastName" class="form-label">Last name</label>
+                        <input asp-for="LastName" class="form-control">
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Phone" class="form-label">Phone</label>
+                        <input asp-for="Phone" class="form-control" autocomplete="tel">
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 d-grid">
+                        <button class="btn btn-primary btn-lg" id="submitBtn">Create account</button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-3">
+                    <small>Already have an account? <a asp-controller="User" asp-action="Login">Sign in</a></small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function toggleEye(inputId, btnId){
+          const inp = document.getElementById(inputId);
+          const icon = document.querySelector(`#${btnId} i`);
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          icon.classList.toggle('bi-eye');
+          icon.classList.toggle('bi-eye-slash');
+        }
+        document.getElementById('togglePwd').addEventListener('click', () => toggleEye('pwd','togglePwd'));
+        document.getElementById('togglePwd2').addEventListener('click', () => toggleEye('pwd2','togglePwd2'));
+
+        // Match check to prevent submit
+        const pwd = document.getElementById('pwd');
+        const pwd2 = document.getElementById('pwd2');
+        const err = document.getElementById('repeatError');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function checkMatch(){
+          if (pwd2.value && pwd.value !== pwd2.value) {
+            err.textContent = 'Passwords do not match.';
+            submitBtn.disabled = true;
+          } else {
+            err.textContent = '';
+            submitBtn.disabled = false;
+          }
+        }
+        pwd.addEventListener('input', checkMatch);
+        pwd2.addEventListener('input', checkMatch);
+    </script>
+}

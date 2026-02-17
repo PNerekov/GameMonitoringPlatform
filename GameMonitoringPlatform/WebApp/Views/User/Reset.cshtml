@@ -1,0 +1,24 @@
+﻿@model Contracts.Dtos.Auth.ResetPasswordRequestDto
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="card shadow-sm" style="width:520px;max-width:92%">
+        <div class="card-body p-4">
+            <h4 class="mb-3 text-center">Set a new password</h4>
+            <form asp-action="Reset" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input asp-for="Token" type="hidden" />
+                <div class="mb-3">
+                    <label class="form-label">New password</label>
+                    <input asp-for="NewPassword" type="password" class="form-control" />
+                    <span asp-validation-for="NewPassword" class="text-danger"></span>
+                </div>
+                <button class="btn btn-primary w-100">Change password</button>
+            </form>
+            <div class="text-center mt-3">
+                <a asp-action="Login">Back to Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+ }

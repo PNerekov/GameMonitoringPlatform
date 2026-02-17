@@ -1,0 +1,63 @@
+﻿@model Contracts.Dtos.Common.PagedResult<Contracts.Dtos.Admin.AdminUserListItemDto>
+@{
+    ViewData["Title"] = "Users";
+    var q = ViewBag.Q as string ?? "";
+    var pages = (int)Math.Ceiling((double)Model.TotalCount / Model.Size);
+}
+
+<h2>Users</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col">
+        <input name="q" class="form-control" placeholder="Search username/email" value="@q" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th class="d-none d-sm-table-cell">Email</th>
+                <th class="text-end">Reviews</th>
+                <th class="text-end"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model.Items)
+            {
+                <tr>
+                    <td>@u.Username<br class="d-sm-none" /><small class="text-muted d-sm-none">@u.Email</small></td>
+                    <td class="d-none d-sm-table-cell">@u.Email</td>
+                    <td class="text-end">@u.ReviewsCount</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex gap-2 flex-wrap flex-md-nowrap action-cell">
+                            <a asp-action="Reviews"
+                               asp-route-id="@u.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                View<span class="d-none d-sm-inline"> Reviews</span>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (pages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int p = 1; p <= pages; p++)
+            {
+                <li class="page-item @(p==Model.Page ? "active" : "")">
+                    <a class="page-link" asp-route-q="@q" asp-route-page="@p" asp-route-size="@Model.Size">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

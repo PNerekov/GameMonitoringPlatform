@@ -1,0 +1,118 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.truncate-200 {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.truncate-160 {
+    max-width: 160px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 575.98px) {
+    .btn-group .btn {
+        padding: .25rem .5rem;
+    }
+}
+
+/* Profile hero */
+.profile-hero {
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+    color: #fff;
+    padding: 1.25rem 0;
+}
+
+/* Simple avatar with initial */
+.avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.25rem;
+    backdrop-filter: blur(2px);
+}
+
+.bg-hero {
+    background: radial-gradient(80% 80% at 50% 20%, #0d6efd22 0%, #0d6efd11 35%, #0d6efd08 60%, transparent 100%), linear-gradient(180deg, #111827, #0b1324);
+    color: #fff;
+}
+
+.hero .text-white-75 {
+    color: rgba(255,255,255,.75);
+}
+
+.hero-icon .badge {
+    box-shadow: 0 0.5rem 1rem rgba(13,110,253,.25);
+}
+
+.py-lg-6 {
+    padding-top: 5rem !important;
+    padding-bottom: 5rem !important;
+}
+
+.bg-cover {
+    background-size: cover;
+    background-position: center;
+}
+
+.card-game .card-img-top {
+    border-top-left-radius: .5rem;
+    border-top-right-radius: .5rem;
+}
+
+.glass-card {
+    padding: 1.25rem;
+    border-radius: .75rem;
+    backdrop-filter: blur(6px);
+    background: rgba(255,255,255,.6);
+}
+
+@media (prefers-color-scheme: dark) {
+    .glass-card {
+        background: rgba(255,255,255,.08);
+        color: #e5e7eb;
+    }
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+}
+
+/* for very narrow screens */
+@media (max-width: 420px) {
+    .display-5 {
+        font-size: 2rem;
+    }
+}

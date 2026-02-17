@@ -1,0 +1,89 @@
+﻿@model WebApp.Models.HomeVm
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<!-- HERO -->
+<section class="hero bg-hero text-center text-white py-5 py-lg-6 mb-4">
+    <div class="container">
+        <div class="hero-icon mb-3">
+            <span class="badge bg-primary rounded-circle p-3">
+                <i class="bi bi-controller fs-3"></i>
+            </span>
+        </div>
+        <h1 class="display-5 fw-bold mb-3">Game Platform</h1>
+        <p class="lead mb-4 text-white-75">
+            Track games, browse genres & types, and share reviews. Join now or log in to continue.
+        </p>
+        <div class="d-flex gap-2 justify-content-center">
+            <a class="btn btn-primary btn-lg px-4" asp-controller="User" asp-action="Login">Log in</a>
+            <a class="btn btn-outline-light btn-lg px-4" asp-controller="User" asp-action="Register">Register</a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- POPULAR -->
+    <div class="row g-3 g-md-4 mb-5">
+        @if (Model.Popular != null && Model.Popular.Any())
+        {
+            foreach (var g in Model.Popular)
+            {
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="card h-100 shadow-sm card-game">
+                        <a asp-controller="Game" asp-action="Details" asp-route-id="@g.Id" class="stretched-link text-decoration-none">
+                            <div class="ratio ratio-16x9 card-img-top bg-cover"
+                                 style="background-image:url('@(g.CoverImageUrl ?? Url.Content("~/img/placeholder-cover.jpg"))');"></div>
+                        </a>
+                        <div class="card-body">
+                            <div class="small text-muted mb-1">@g.GameType</div>
+                            <h3 class="h6 card-title mb-1 text-truncate">@g.Name</h3>
+                            <div class="text-muted small">
+                                @string.Join(", ", g.Genres ?? Enumerable.Empty<string>())
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 pt-0 pb-3 px-3">
+                            <span class="badge bg-secondary">@g.ReleaseYear</span>
+                            <span class="badge bg-light text-dark">@g.Studio</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="text-center text-muted py-5">
+                    <p class="mb-1">No games yet.</p>
+                    <a asp-controller="Game" asp-action="Index" class="btn btn-outline-primary btn-sm">Browse games</a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- STATS -->
+    <section class="row text-center g-3 g-md-4 mb-5">
+        <div class="col-4">
+            <div class="stat glass-card">
+                <div class="h3 mb-0">1200+</div>
+                <div class="text-muted small">Players</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="stat glass-card">
+                <div class="h3 mb-0">@Model.GamesCount</div>
+                <div class="text-muted small">Games</div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="stat glass-card">
+                <div class="h3 mb-0">@Model.GenresCount</div>
+                <div class="text-muted small">Genres</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="text-center mb-5">
+        <a class="btn btn-primary btn-lg" asp-controller="Game" asp-action="Index">Start exploring</a>
+    </section>
+</div>

@@ -1,0 +1,68 @@
+﻿@model Contracts.Dtos.Common.PagedResult<Contracts.Dtos.Game.GameListItemDto>
+@{
+    var total = Model.TotalCount;
+    var page = Model.Page;
+    var size = Model.Size;
+    var pages = (int)Math.Ceiling((double)total / size);
+
+    string qVal = ViewBag.Q as string ?? "";
+    string sortVal = ViewBag.Sort as string ?? "name";
+    int? selType = ViewBag.SelType as int?;
+    int? selGenre = ViewBag.SelGenre as int?;
+}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Genres</th>
+                <th>Year</th>
+                <th>Studio</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var g in Model.Items)
+            {
+                <tr>
+                    <td><a asp-action="Details" asp-route-id="@g.Id">@g.Name</a></td>
+                    <td>@g.GameType</td>
+                    <td>@string.Join(", ", g.Genres)</td>
+                    <td>@g.ReleaseYear</td>
+                    <td>@g.Studio</td>
+                    <td class="text-end">
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="d-flex justify-content-end gap-2 flex-wrap flex-md-nowrap action-cell">
+                                <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-secondary">Edit</a>
+                                <form asp-action="Delete" method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this game?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@g.Id" />
+                                    <button class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (pages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int p = Math.Max(1, page - 2); p <= Math.Min(pages, page + 2); p++)
+            {
+                var url = Url.Action("Index", new { page = p, size, q = qVal, sort = sortVal, gameTypeId = selType, genreId = selGenre });
+                <li class="page-item @(p==page ? "active" : "")">
+                    <a class="page-link" href="@url" data-page="@p">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

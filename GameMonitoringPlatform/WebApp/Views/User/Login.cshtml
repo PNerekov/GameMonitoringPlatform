@@ -1,0 +1,36 @@
+﻿@model Contracts.Dtos.Auth.LoginRequestDto
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="card shadow-sm" style="width: 520px; max-width: 92%;">
+        <div class="card-body p-4">
+            <h4 class="mb-3 text-center">Log in</h4>
+
+            <form asp-action="Login" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username:</label>
+                    <input asp-for="Username" class="form-control" placeholder="Username" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password:</label>
+                    <input asp-for="Password" type="password" class="form-control" placeholder="Password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <button class="btn btn-primary w-100">Sign in</button>
+
+                <div class="text-center mt-3">
+                    <span>Don't have an account? Register <a asp-action="Register">here</a></span>
+                </div>
+                <div class="text-center mt-3">
+                    <span>Did you <a asp-action="Forgot">forgot password?</a></span>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<partial name="_ValidationScriptsPartial" />
+ }

@@ -1,0 +1,40 @@
+﻿@model List<Contracts.Dtos.Admin.AdminUserReviewItemDto>
+@{
+    ViewData["Title"] = "User Reviews";
+    var userId = (int)ViewBag.UserId;
+}
+
+<h2>User Reviews (UserId = @userId)</h2>
+<a asp-action="Index" class="btn btn-link">&larr; Back to users</a>
+
+@if (Model.Count == 0)
+{
+  <p class="text-muted">No reviews.</p>
+}
+else
+{
+  <table class="table table-striped">
+    <thead><tr>
+      <th>Game</th><th>Title</th><th>Rating</th><th>Status</th><th>Date</th>
+    </tr></thead>
+    <tbody>
+    @foreach (var r in Model)
+    {
+      <tr>
+        <td>
+          <a asp-controller="Game" asp-action="Details" asp-route-id="@r.GameId">@r.GameName</a>
+        </td>
+        <td>@(string.IsNullOrWhiteSpace(r.Title) ? "(no title)" : r.Title)</td>
+        <td>@r.Rating/5</td>
+        <td>
+          @if (r.Approved == true)
+          { <span class="badge bg-success">Approved</span> }
+          else
+          { <span class="badge bg-warning text-dark">Pending</span> }
+        </td>
+        <td>@r.CreatedAt.ToLocalTime()</td>
+      </tr>
+    }
+    </tbody>
+  </table>
+}

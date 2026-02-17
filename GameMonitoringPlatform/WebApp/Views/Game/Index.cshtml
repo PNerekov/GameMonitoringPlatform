@@ -1,0 +1,117 @@
+﻿@model Contracts.Dtos.Common.PagedResult<Contracts.Dtos.Game.GameListItemDto>
+@{
+    int total = ViewBag.Total ?? 0;
+    int page = ViewBag.Page ?? 1;
+    int size = ViewBag.Size ?? 10;
+
+    string qVal = ViewBag.Q as string ?? "";
+    string sortVal = ViewBag.Sort as string ?? "name";
+    var typeSelect = ViewBag.GameTypes as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+    var genreSelect = ViewBag.Genres as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+}
+
+<h2>Games (via WebAPI)</h2>
+
+<form id="filtersForm" method="get" class="mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col">
+            <input name="q" class="form-control" placeholder="Search" value="@qVal" />
+        </div>
+
+        <!-- Small screens: toggle button to show filters -->
+        <div class="col-auto d-md-none">
+            <button class="btn btn-outline-secondary"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#moreFilters"
+                    aria-expanded="false"
+                    aria-controls="moreFilters">
+                Filters
+            </button>
+        </div>
+
+        <div class="col-auto">
+            <button class="btn btn-primary">Filter</button>
+        </div>
+    </div>
+
+    <!-- Collapsible on phones, always visible on md+ -->
+    <div id="moreFilters" class="collapse d-md-block mt-2">
+        <div class="row g-2">
+            <div class="col-12 col-md">
+                <select name="gameTypeId" class="form-select" asp-items="typeSelect" title="Game type">
+                    <option value="">All types</option>
+                </select>
+            </div>
+            <div class="col-12 col-md">
+                <select name="genreId" class="form-select" asp-items="genreSelect" title="Genre">
+                    <option value="">All genres</option>
+                </select>
+            </div>
+            <div class="col-12 col-md">
+                <select name="sort" class="form-select" title="Sort">
+                    <option value="name" selected="@("name"==sortVal)">Sort by name</option>
+                    <option value="year" selected="@("year"==sortVal)">Sort by year</option>
+                    <option value="studio" selected="@("studio"==sortVal)">Sort by studio</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div id="listContainer">
+    @await Html.PartialAsync("_GamesList", Model)
+</div>
+
+@section Scripts {
+    <script>
+        (function(){
+          const listContainer = document.getElementById('listContainer');
+          const form = document.getElementById('filtersForm');
+
+          function currentParams(overrides = {}) {
+            const fd = new FormData(form);
+            const p = new URLSearchParams();
+            for (const [k,v] of fd.entries()) if (v !== '') p.set(k, v);
+            const urlParams = new URLSearchParams(location.search);
+            p.set('page', overrides.page ?? urlParams.get('page') ?? '1');
+            p.set('size', overrides.size ?? urlParams.get('size') ?? '@size');
+            return p;
+          }
+
+          async function loadPage(overrides = {}) {
+            const params = currentParams(overrides);
+            const url = `/Game/ListPartial?${params.toString()}`;
+
+            const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }});
+            if (!res.ok) return;
+            const html = await res.text();
+            listContainer.innerHTML = html;
+
+            // Reflect state in the address bar (supports back/forward & sharing)
+            const fullUrl = `${location.pathname}?${params.toString()}`;
+            history.pushState(null, '', fullUrl);
+          }
+
+          // Intercept Filter submit
+          form.addEventListener('submit', function(ev){
+            ev.preventDefault();
+            loadPage({ page: 1 });
+          });
+
+          // Intercept pager clicks
+          listContainer.addEventListener('click', function(ev){
+            const a = ev.target.closest('a.page-link[data-page]');
+            if (!a) return;
+            ev.preventDefault();
+            loadPage({ page: a.getAttribute('data-page') });
+          });
+
+          // Back/forward
+          window.addEventListener('popstate', function(){
+            const sp = new URLSearchParams(location.search);
+            loadPage({ page: sp.get('page') || 1, size: sp.get('size') || '@size' });
+          });
+        })();
+    </script>
+}

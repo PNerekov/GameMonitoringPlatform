@@ -1,0 +1,138 @@
+﻿@model Contracts.Dtos.User.UserProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+    var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
+    var initials = string.IsNullOrWhiteSpace(fullName)
+        ? (Model.Username?.Trim().Substring(0, 1).ToUpper() ?? "U")
+        : fullName.Trim()[0].ToString().ToUpper();
+}
+
+<div class="profile-hero mb-4">
+    <div class="container">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar">@initials</div>
+            <div>
+                <h3 class="mb-1">@(!string.IsNullOrWhiteSpace(fullName) ? fullName : Model.Username)</h3>
+                <div class="text-white-50 small">
+                    @Model.Email
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    @if (TempData["msg"] is string msg)
+    {
+        <div class="alert alert-success">@msg</div>
+    }
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <div asp-validation-summary="ModelOnly"></div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <strong>Account info</strong>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Index" method="post" class="row g-3">
+                        @Html.AntiForgeryToken()
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Username</label>
+                            <input class="form-control" value="@Model.Username" disabled />
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Email</label>
+                            <input name="Email" class="form-control" value="@Model.Email" />
+                            <span class="text-danger" asp-validation-for="Email"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">First name</label>
+                            <input name="FirstName" class="form-control" value="@Model.FirstName" />
+                            <span class="text-danger" asp-validation-for="FirstName"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Last name</label>
+                            <input name="LastName" class="form-control" value="@Model.LastName" />
+                            <span class="text-danger" asp-validation-for="LastName"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input name="Phone" class="form-control" value="@Model.Phone" />
+                            <span class="text-danger" asp-validation-for="Phone"></span>
+                        </div>
+
+                        <div class="col-12 d-flex gap-2">
+                            <button class="btn btn-primary" type="submit">Save</button>
+                            <a class="btn btn-outline-secondary" asp-controller="Profile" asp-action="ChangePassword">
+                                Change password
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <strong>Security tips</strong>
+                </div>
+                <div class="card-body small text-muted">
+                    • Use a strong, unique password (min 8 chars, upper/lower/digit).<br />
+                    • Don’t share your credentials.<br />
+                    • Update your information if it changes.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script>
+        (async function(){
+          const status = (m)=> document.getElementById('status').textContent = m||'';
+
+          async function load(){
+            status('Loading...');
+            const res = await fetch('/api/users/me');
+            if(!res.ok){ status('Load failed'); return; }
+            const x = await res.json();
+            document.getElementById('u').value = x.username || '';
+            document.getElementById('e').value = x.email || '';
+            document.getElementById('f').value = x.firstName || '';
+            document.getElementById('l').value = x.lastName || '';
+            document.getElementById('p').value = x.phone || '';
+            status('Loaded.');
+          }
+
+          document.getElementById('saveBtn').addEventListener('click', async ()=>{
+            status('Saving...');
+            const dto = {
+              email: document.getElementById('e').value.trim(),
+              firstName: document.getElementById('f').value.trim(),
+              lastName: document.getElementById('l').value.trim(),
+              phone: document.getElementById('p').value.trim()
+            };
+            const res = await fetch('/api/users/me', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(dto)
+            });
+            status(res.ok ? 'Saved.' : `Save failed (${res.status})`);
+          });
+
+          await load();
+        })();
+    </script>
+}

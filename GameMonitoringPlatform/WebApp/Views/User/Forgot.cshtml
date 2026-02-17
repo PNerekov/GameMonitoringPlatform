@@ -1,0 +1,26 @@
+﻿@model Contracts.Dtos.Auth.ForgotPasswordRequestDto
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="card shadow-sm" style="width:520px;max-width:92%">
+        <div class="card-body p-4">
+            <h4 class="mb-3 text-center">Forgot password</h4>
+            <form asp-action="Forgot" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Username or email</label>
+                    <input asp-for="UsernameOrEmail" class="form-control" />
+                </div>
+                <button class="btn btn-primary w-100">Send reset link</button>
+            </form>
+
+            @if ((bool?)ViewBag.Sent == true)
+            {
+                <div class="alert alert-success mt-3">
+                    If the account exists, we’ve emailed a reset link.
+                </div>
+            }
+
+            <div class="text-center mt-3">
+                <a asp-action="Login">Back to Login</a>
+            </div>
+        </div>
+    </div>
+</div>

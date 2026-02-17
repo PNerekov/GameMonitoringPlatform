@@ -1,0 +1,12 @@
+﻿@model IEnumerable<Contracts.Dtos.Genre.GenreDto>
+<h2>Genres</h2>
+<p><a class="btn btn-success" asp-action="Create">+ Add Genre</a></p>
+<table class="table table-striped">
+    <thead><tr><th>Name</th><th>Description</th></tr></thead>
+    <tbody>
+        @foreach (var g in Model)
+        {
+            <tr><td>@g.Name</td><td>@g.Description</td></tr>
+        }
+    </tbody>
+</table>
